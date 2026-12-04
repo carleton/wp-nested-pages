@@ -165,12 +165,14 @@ class UserRepository
 	 */
 	public function canPerformBulkActions($post_type_settings)
 	{
-		if ( !isset($post_type_settings->bulk_edit_roles) || !is_array($post_type_settings->bulk_edit_roles) ) return true;
-		if ( empty($post_type_settings->bulk_edit_roles) ) return true;
+		// Setting never saved: default to administrators only
+		if ( !isset($post_type_settings->bulk_edit_roles) || !is_array($post_type_settings->bulk_edit_roles) ) return current_user_can('administrator');
 		$allowed = false;
 		foreach ( $post_type_settings->bulk_edit_roles as $role ){
-			if ( current_user_can($role) ) $allowed = true;
-			break;
+			if ( current_user_can($role) ) {
+				$allowed = true;
+				break;
+			}
 		}
 		return $allowed;
 	}
@@ -195,7 +197,7 @@ class UserRepository
 	*/
 	public function getVisiblePages()
 	{
-		return unserialize(get_user_meta(get_current_user_id(), 'np_visible_posts', true));
+		return unserialize(get_user_meta(get_current_user_id(), 'np_visible_posts', true), ['allowed_classes' => false]);
 	}
 
 	/**
